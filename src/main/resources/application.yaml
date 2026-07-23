@@ -1,0 +1,14 @@
+server:
+  port: ${APP_PORT}
+
+spring:
+    application:
+        name: meerkatgram-v2-scg
+        version: 1.0.0
+    web:
+        error:
+          include-stacktrace: always
+          include-message: always
+    cloud:
+
+
