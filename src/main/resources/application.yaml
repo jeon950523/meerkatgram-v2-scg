@@ -10,5 +10,51 @@ spring:
           include-stacktrace: always
           include-message: always
     cloud:
+        gateway:
+          server:
+            webflux:
+              default-filters:
+                  - name: RequestSize
+                    args:
+                        maxSize: 20MB
+              globalcors:
+                cors-configurations:
+                    '[/**]':
+                      allowed-origins: ${CORS_ALLOWED_ORIGINS}
+                      allowed-methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"]
+                      allowed-headers: "*"
+                      allow-credentials: true
+              routes:
+                  - id: ${AUTH_SERVICE_NAME}
+                    uri: ${AUTH_SERVICE_URI}
+                    predicates:
+                        - Path=${AUTH_SERVICE_PREDICATE}
+              # Open API UI가 각 하위 서비스의 스펙을 GateWay가 origin으로 받아와서 출력하도록 설정
+                  - id: ${AUTH_SERVICE_NAME}-docs
+                    uri: ${AUTH_SERVICE_URI}
+                    predicates:
+                      - Path=/${AUTH_SERVICE_NAME}${AUTH_SERVICE_OPEN_API_PATH}
+                    filters:
+                      - RewritePath=${AUTH_SERVICE_NAME}${AUTH_SERVICE_OPEN_API_PATH}, ${AUTH_SERVICE_OPEN_API_PATH}
+#                      # [올바른 RewritePath 정규식 표현 예시]
+#                      # 정규표현식 캡처 그룹(?<segment>.*)을 사용하여 /${AUTH_SERVICE_NAME} 이하의 모든 하위 경로를 캡처하여 전달합니다.
+#                      - RewritePath=/${AUTH_SERVICE_NAME}/(?<segment>.*), /$\{segment}
+#                      - SetPath=/${AUTH_SERVICE_OPEN_API_PATH}
+# OPEN API 
+springdoc:
+    swagger-ui:
+        path: /docs
+        urls:
+            - name: ${AUTH_SERVICE_NAME}
+              url: /${AUTH_SERVICE_NAME}${AUTH_SERVICE_OPEN_API_PATH}
+            
+            - name: "post-service"
+              url: "post-service${AUTH_SERVICE_OPEN_API_PATH}"
 
 
+# jwt
+jwt:
+    header-key: Authorization
+    secret: ${JWT_SECRET}
+    scheme: Bearer
+  

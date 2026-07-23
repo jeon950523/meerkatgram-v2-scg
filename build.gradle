@@ -17,6 +17,9 @@ java {
 repositories {
     mavenCentral()
 }
+ext {
+    set('springCloudVersion', "2025.1.2")
+}
 
 dependencies {
     // SCG
@@ -41,6 +44,11 @@ dependencies {
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
+    }
 }
 
 tasks.named('test') {
