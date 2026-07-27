@@ -25,11 +25,19 @@ spring:
                       allowed-headers: "*"
                       allow-credentials: true
               routes:
+              # Auth Service API
                   - id: ${AUTH_SERVICE_NAME}
                     uri: ${AUTH_SERVICE_URI}
                     predicates:
                         - Path=${AUTH_SERVICE_PREDICATE}
+              # Post Service API
+                  - id: ${POST_SERVICE_NAME}
+                    uri: ${POST_SERVICE_URI}
+                    predicates:
+                      - Path=${POST_SERVICE_PREDICATE}  
+                    
               # Open API UI가 각 하위 서비스의 스펙을 GateWay가 origin으로 받아와서 출력하도록 설정
+                  # Auth Service OpenAPI
                   - id: ${AUTH_SERVICE_NAME}-docs
                     uri: ${AUTH_SERVICE_URI}
                     predicates:
@@ -40,6 +48,13 @@ spring:
 #                      # 정규표현식 캡처 그룹(?<segment>.*)을 사용하여 /${AUTH_SERVICE_NAME} 이하의 모든 하위 경로를 캡처하여 전달합니다.
 #                      - RewritePath=/${AUTH_SERVICE_NAME}/(?<segment>.*), /$\{segment}
 #                      - SetPath=/${AUTH_SERVICE_OPEN_API_PATH}
+                  # Post Service OpenAPI
+                  - id: ${POST_SERVICE_NAME}-docs
+                    uri: ${POST_SERVICE_URI}
+                    predicates:
+                      - Path=/${POST_SERVICE_NAME}${POST_SERVICE_OPEN_API_PATH}
+                    filters:
+                      - RewritePath=/${POST_SERVICE_NAME}${POST_SERVICE_OPEN_API_PATH}, ${POST_SERVICE_OPEN_API_PATH}
 # OPEN API 
 springdoc:
     swagger-ui:
@@ -48,8 +63,9 @@ springdoc:
             - name: ${AUTH_SERVICE_NAME}
               url: /${AUTH_SERVICE_NAME}${AUTH_SERVICE_OPEN_API_PATH}
             
-            - name: "post-service"
-              url: "post-service${AUTH_SERVICE_OPEN_API_PATH}"
+            - name: ${POST_SERVICE_NAME}
+              url: /${POST_SERVICE_NAME}${POST_SERVICE_OPEN_API_PATH}
+            
 
 
 # jwt

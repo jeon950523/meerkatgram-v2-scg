@@ -52,8 +52,8 @@ public class AuthFilter implements GlobalFilter, Ordered {
             // 하위 서비스에 보낼 Http Header 세팅
             ServerHttpRequest serverRequest = exchange.getRequest().mutate()
                 .headers(httpHeaders -> httpHeaders.remove(jwtConfig.headerKey())) // 불필요해진 토큰 외부 노출을 막기 위해 제거
-                .header("X_USER_ID", claims.getSubject()) // 유저 ID 세팅
-                .header("X_USER_ROLE", claims.get("role", String.class))
+                .header("X-User-Id", claims.getSubject()) // 유저 ID 세팅
+                .header("X-User-Role", claims.get("role", String.class))
                 .build();
             
             return chain.filter(exchange.mutate().request(serverRequest).build());
